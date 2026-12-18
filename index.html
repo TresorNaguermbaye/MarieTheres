@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pour Marie-Thérèse</title>
+<meta name="claude:search" content="Mini-application web d’anniversaire en cinq étapes : un quiz, un code secret façon écran de verrouillage, des bougies à allumer, puis un message final avec confettis. Design épuré inspiré d’iOS en violet, rose et bleu. Aussi appelé carte d’anniversaire interactive ou chasse au trésor d’anniversaire.">
+<style>
+:root{
+  --violet:#6B3FD6; --rose:#EE4F98; --blue:#2D6BFF;
+  --bg:#F5F3FA; --card:#FFFFFF; --text:#1A1530; --muted:#6E688A; --line:rgba(107,63,214,.14);
+  --shadow:0 1px 2px rgba(26,21,48,.06),0 12px 32px rgba(107,63,214,.10);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--violet:#9B7BF2;--rose:#FF6FB1;--blue:#5E8CFF;--bg:#0D0A1A;--card:#181330;--text:#F4F1FF;--muted:#A49EC4;--line:rgba(155,123,242,.22);--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35)}
+}
+:root[data-theme="dark"]{--violet:#9B7BF2;--rose:#FF6FB1;--blue:#5E8CFF;--bg:#0D0A1A;--card:#181330;--text:#F4F1FF;--muted:#A49EC4;--line:rgba(155,123,242,.22);--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto}
+.dots{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:5}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .4s cubic-bezier(.2,.8,.2,1)}
+.dots i.on{background:var(--violet);width:22px;border-radius:4px}
+.dots i.done{background:var(--violet);opacity:.45}
+section{position:absolute;inset:0;padding:64px 24px 28px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(18px) scale(.985);transition:opacity .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s;overflow-y:auto}
+section.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--violet);margin:0 0 10px}
+h1{font-size:38px;line-height:1.08;letter-spacing:-.03em;font-weight:760;margin:0 0 14px}
+h2{font-size:30px;line-height:1.12;letter-spacing:-.025em;font-weight:740;margin:0 0 10px}
+p{font-size:17px;line-height:1.45;color:var(--muted);margin:0}
+.grow{flex:1}
+.btn{appearance:none;border:0;width:100%;min-height:54px;border-radius:16px;font:600 17px/1 inherit;font-family:inherit;color:#fff;background:var(--violet);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.link{appearance:none;background:none;border:0;color:var(--blue);font:500 15px/1 inherit;font-family:inherit;padding:14px;cursor:pointer;align-self:center}
+.hero{display:flex;align-items:center;justify-content:center;margin:8px 0 28px}
+.seal{width:112px;height:112px;border-radius:30px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;position:relative}
+.seal svg{width:54px;height:54px}
+.opts{display:flex;flex-direction:column;gap:10px;margin:22px 0 8px}
+.opt{appearance:none;text-align:left;min-height:56px;padding:0 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:500 17px/1.2 inherit;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.opt.no{border-color:var(--rose);animation:shake .4s}
+.count{font-size:15px;color:var(--muted);margin-top:4px;min-height:22px}
+.pass{display:flex;justify-content:center;gap:18px;margin:26px 0 22px}
+.pass i{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--violet);transition:background .15s}
+.pass i.f{background:var(--violet)}
+.pass.bad{animation:shake .4s}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 20px;justify-content:center;margin:0 auto}
+.k{appearance:none;border:0;width:76px;height:76px;border-radius:50%;background:var(--card);color:var(--text);font:500 30px/1 inherit;font-family:inherit;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,background .15s}
+.k:active{transform:scale(.92);background:color-mix(in srgb,var(--violet) 18%,var(--card))}
+.k.void{visibility:hidden}
+.k.del{background:none;box-shadow:none;font-size:16px;color:var(--muted)}
+.hint{min-height:44px;text-align:center;font-size:15px;color:var(--rose);margin-top:14px}
+.cake{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:36px 0 0;height:150px}
+.candle{appearance:none;background:none;border:0;padding:0 4px;width:52px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer}
+.flame{width:16px;height:26px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(var(--rose),var(--violet));transform:scale(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.3,1.6,.5,1);margin-bottom:4px;box-shadow:0 0 18px var(--rose)}
+.candle.lit .flame{transform:scale(1);animation:flick 1.4s ease-in-out infinite}
+.stick{width:14px;height:64px;border-radius:7px}
+.base{height:46px;border-radius:0 0 26px 26px;background:var(--card);box-shadow:var(--shadow);margin:0 12px;border-top:6px solid var(--violet)}
+#final{padding-top:56px}
+.big{font-size:44px;line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:0 0 18px;background:linear-gradient(100deg,var(--violet),var(--rose) 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.letter{background:var(--card);border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-top:6px}
+.letter p{color:var(--text);font-size:18px;line-height:1.5}
+.sign{margin-top:14px;font-weight:600;color:var(--violet)!important;font-size:17px!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.06,.96) rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="dots" id="dots"></div>
+
+  <section class="active" id="s0">
+    <div class="hero"><div class="seal"><svg viewBox="0 0 54 54" fill="none"><rect x="8" y="22" width="38" height="24" rx="6" fill="var(--violet)"/><rect x="24" y="22" width="6" height="24" fill="var(--rose)"/><rect x="6" y="14" width="42" height="10" rx="5" fill="var(--blue)"/><path d="M27 14c-3-8-12-7-11-2 .8 3.6 8 2 11 2zm0 0c3-8 12-7 11-2-.8 3.6-8 2-11 2z" stroke="var(--rose)" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+    <p class="eyebrow">Une surprise</p>
+    <h1>Marie-Thérèse, quelque chose t’attend.</h1>
+    <p>Quatre petites étapes, puis un message rien que pour toi. Prête ?</p>
+    <div class="grow"></div>
+    <button class="btn" onclick="go(1)">Commencer</button>
+  </section>
+
+  <section id="s1">
+    <p class="eyebrow">Étape 1 sur 4</p>
+    <h2 id="qt"></h2>
+    <p id="qs">Choisis la bonne réponse.</p>
+    <div class="opts" id="opts"></div>
+    <div class="count" id="qc"></div>
+    <div class="grow"></div>
+  </section>
+
+  <section id="s2">
+    <p class="eyebrow">Étape 2 sur 4</p>
+    <h2>Le code secret</h2>
+    <p>Quatre chiffres ouvrent la suite.</p>
+    <div class="pass" id="pass"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+    <div class="hint" id="hint"></div>
+    <div class="grow"></div>
+    <button class="link" id="hintbtn" onclick="showHint()">Un indice ?</button>
+  </section>
+
+  <section id="s3">
+    <p class="eyebrow">Étape 3 sur 4</p>
+    <h2>Allume les bougies</h2>
+    <p>Touche chaque bougie, puis fais un vœu.</p>
+    <div class="cake" id="cake"></div>
+    <div class="base" style="margin-top:0"></div>
+    <div class="grow"></div>
+    <button class="btn" id="wish" disabled onclick="go(4)">J’ai fait mon vœu</button>
+  </section>
+
+  <section id="s4">
+    <p class="eyebrow">Étape 4 sur 4</p>
+    <h2>Dernier secret</h2>
+    <p>Appuie et maintiens le bouton pour ouvrir ton cadeau.</p>
+    <div class="grow"></div>
+    <div class="hero"><div class="seal" style="width:140px;height:140px;border-radius:38px"><svg viewBox="0 0 54 54" fill="none" style="width:64px;height:64px"><circle cx="27" cy="27" r="20" stroke="var(--line)" stroke-width="5"/><circle id="ring" cx="27" cy="27" r="20" stroke="var(--rose)" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="125.7" transform="rotate(-90 27 27)"/></svg></div></div>
+    <div class="grow"></div>
+    <button class="btn" id="hold">Maintenir pour ouvrir</button>
+  </section>
+
+  <section id="final">
+    <p class="eyebrow">18 décembre</p>
+    <div class="big">Joyeux anniversaire, Marie-Thérèse.</div>
+    <div class="letter">
+      <p id="msg"></p>
+      <p class="sign" id="sign"></p>
+    </div>
+    <div class="grow"></div>
+    <button class="link" onclick="confetti();">Encore des confettis</button>
+  </section>
+</div>
+<canvas id="cv"></canvas>
+
+<script>
+// À personnaliser : questions, code, message et signature.
+var CONFIG={
+  code:"1812",
+  hint:"Le jour puis le mois d’aujourd’hui : JJMM.",
+  quiz:[
+    {q:"Que fête-t-on aujourd’hui ?",o:["La rentrée des classes","Ton anniversaire","La fête du poisson d’avril"],a:1},
+    {q:"Le meilleur ingrédient d’un anniversaire ?",o:["Le gâteau","Les amis","Les deux, évidemment"],a:2}
+  ],
+  msg:"Que cette nouvelle année t’apporte de la joie, une santé solide et des rêves qui se réalisent un à un. Merci d’être une amie aussi précieuse. Je te souhaite une journée à ton image : lumineuse.",
+  sign:"Avec toute mon amitié, Tresor"
+};
+var cur=0,qi=0,typed="";
+var $=function(i){return document.getElementById(i)};
+var secs=["s0","s1","s2","s3","s4","final"];
+var dots=$("dots");
+for(var d=0;d<5;d++){dots.appendChild(document.createElement("i"))}
+function go(n){
+  cur=n;
+  secs.forEach(function(id,i){$(id).classList.toggle("active",i===n)});
+  Array.prototype.forEach.call(dots.children,function(el,i){el.className=i===n?"on":(i<n?"done":"")});
+  if(n===1)showQ();
+  if(n===5){$("msg").textContent=CONFIG.msg;$("sign").textContent=CONFIG.sign;setTimeout(confetti,350)}
+}
+function showQ(){
+  var it=CONFIG.quiz[qi];
+  $("qt").textContent=it.q;$("qc").textContent="Question "+(qi+1)+" sur "+CONFIG.quiz.length;
+  var box=$("opts");box.innerHTML="";
+  it.o.forEach(function(t,i){
+    var b=document.createElement("button");b.className="opt";b.textContent=t;
+    b.onclick=function(){
+      if(i===it.a){b.classList.add("ok");setTimeout(function(){qi++;qi<CONFIG.quiz.length?showQ():go(2)},650)}
+      else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");$("qc").textContent="Presque, essaie encore."}
+    };
+    box.appendChild(b);
+  });
+}
+// Clavier façon écran de verrouillage
+var pad=$("pad");
+["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(function(k){
+  var b=document.createElement("button");b.className="k"+(k===""?" void":"")+(k==="⌫"?" del":"");b.textContent=k;
+  if(k!=="")b.onclick=function(){press(k)};
+  pad.appendChild(b);
+});
+function paint(){Array.prototype.forEach.call($("pass").children,function(e,i){e.classList.toggle("f",i<typed.length)})}
+function press(k){
+  if(k==="⌫"){typed=typed.slice(0,-1);paint();return}
+  if(typed.length>=4)return;
+  typed+=k;paint();
+  if(typed.length===4){
+    if(typed===CONFIG.code){setTimeout(function(){go(3)},350)}
+    else{var p=$("pass");setTimeout(function(){p.classList.add("bad");setTimeout(function(){p.classList.remove("bad");typed="";paint()},420)},150)}
+  }
+}
+function showHint(){$("hint").textContent=CONFIG.hint;$("hintbtn").style.visibility="hidden"}
+// Bougies
+var cols=["var(--violet)","var(--rose)","var(--blue)","var(--rose)","var(--violet)"],lit=0;
+cols.forEach(function(c){
+  var b=document.createElement("button");b.className="candle";b.setAttribute("aria-label","Allumer la bougie");
+  b.innerHTML='<div class="flame"></div><div class="stick" style="background:'+c+'"></div>';
+  b.onclick=function(){
+    if(b.classList.contains("lit"))return;
+    b.classList.add("lit");lit++;
+    if(lit===cols.length){$("wish").disabled=false}
+  };
+  $("cake").appendChild(b);
+});
+// Appui long
+var hold=$("hold"),ring=$("ring"),t0=0,raf=0,DUR=1600;
+function tick(){
+  var p=Math.min((performance.now()-t0)/DUR,1);
+  ring.style.strokeDashoffset=125.7*(1-p);
+  if(p>=1){stop();go(5);return}
+  raf=requestAnimationFrame(tick);
+}
+function start(e){e.preventDefault();t0=performance.now();raf=requestAnimationFrame(tick)}
+function stop(){cancelAnimationFrame(raf);if(cur===4)ring.style.strokeDashoffset=125.7}
+["pointerdown"].forEach(function(n){hold.addEventListener(n,start)});
+["pointerup","pointerleave","pointercancel"].forEach(function(n){hold.addEventListener(n,stop)});
+// Confettis (violet, rose, bleu)
+var cv=$("cv"),cx=cv.getContext("2d"),ps=[],run=false;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+size();addEventListener("resize",size);
+function confetti(){
+  var st=getComputedStyle(document.documentElement),pal=["--violet","--rose","--blue"].map(function(v){return st.getPropertyValue(v).trim()});
+  for(var i=0;i<140;i++){ps.push({x:Math.random()*cv.width,y:-20*Math.random()*devicePixelRatio,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,w:6+Math.random()*7,h:10+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.25,c:pal[i%3]})}
+  if(!run){run=true;loop()}
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  ps=ps.filter(function(p){return p.y<cv.height+30});
+  ps.forEach(function(p){
+    p.x+=p.vx*devicePixelRatio;p.y+=p.vy*devicePixelRatio;p.r+=p.vr;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+    cx.fillRect(-p.w/2*devicePixelRatio,-p.h/2*devicePixelRatio,p.w*devicePixelRatio,p.h*devicePixelRatio);cx.restore();
+  });
+  if(ps.length)requestAnimationFrame(loop);else run=false;
+}
+go(0);
+</script>
+</body>
+</html>
